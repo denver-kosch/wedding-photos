@@ -7,7 +7,7 @@ type Preview = {
   url: string;
 };
 
-export default () => {
+export default function PhotoPicker() {
     const [previews, setPreviews] = useState<Preview[]>([]);
     const previewUrls = useRef<string[]>([]);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -56,7 +56,7 @@ export default () => {
         <input ref={inputRef} id="photos" type="file" name="photos" accept="image/*" multiple required className="sr-only" onChange={handlePhotosSelected} />
         {previews.length> 0 && <div className="mt-4 flex w-full overflow-x-auto gap-3">
             {previews.map((preview) => (
-                <div className="relative w-32 flex-shrink-0" key={preview.url}>
+                <div className="relative w-32 shrink-0" key={preview.url}>
                     <img src={preview.url} alt={`Preview of ${preview.file.name}`} className="block aspect-square w-full rounded object-cover" />
                     <button type="button" onClick={() => removePhoto(preview.url)} aria-label={`Remove ${preview.file.name}`}
                     className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-lg leading-none text-white hover:bg-black">

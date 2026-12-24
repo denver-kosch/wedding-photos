@@ -17,5 +17,9 @@ minimumReleaseAgeExclude:
   - '@prisma/get-platform@7.9.1'
   - prisma@7.9.1
 overrides:
-  "sharp": "0.35.3"
-  "postcss": "8.5.23"
+  "postcss": "8.5.35"
+  "@prisma/config>effect": "3.22.1"
+  "prisma>mysql2": "3.25.0"
+permissions:
+  esbuild:
+    build: true
