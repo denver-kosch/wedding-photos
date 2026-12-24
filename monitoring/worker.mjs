@@ -44,7 +44,9 @@ export default {
   async scheduled(event, env) {
     const now = event.scheduledTime;
     const wedding = now >= Date.parse("2027-04-17T04:00Z") && now < Date.parse("2027-04-18T04:00Z");
-    if ((event.cron === "*/5 * * * *") === wedding) return;
+    const eve = now >= Date.parse("2027-04-16T04:00Z") && now < Date.parse("2027-04-17T04:00Z");
+    const expected = wedding ? "* * 17,18 4 *" : eve ? "*/10 * 16,17 4 *" : "*/30 * * * *";
+    if (event.cron !== expected && !(event.cron === "*/5 * * * *" && !eve && !wedding && now % 1800000 < 60000)) return;
     const state = await env.STATE.get("health", "json") || { checks:{}, lastFailure:0 };
     if (state.time >= now) return;
     const [frontend, data] = await Promise.all([probe(""), probe("/api/health", { Authorization: "Bearer " + env.TOKEN })]);
@@ -66,7 +68,7 @@ export default {
     for (const [key, ok] of Object.entries(values)) {
       const c = state.checks[key] ||= { failures:0, down:false };
       c.failures = ok ? 0 : c.failures + 1;
-      if (!c.down && c.failures >= 2) {
+      if ((!c.down || (wedding && !state.wedding)) && c.failures >= (wedding ? 1 : 2)) {
         c.down = true;
         changes.push("DOWN - " + labels[key]);
       } else if (c.down && ok) {
@@ -79,13 +81,14 @@ export default {
       state.lastFailure = data.lastFailure;
     }
     state.started ||= now;
+    state.wedding = wedding;
     state.time = now;
     state.latest = values;
     const pending = state.active ? "Backend checks activated." : "Waiting for the health endpoint deployment.";
     if (env.MAIL && (!state.sent || activated || changes.length)) {
       const title = changes.length ? (changes.every(c=>c.startsWith("RECOVERED")) ? "Recovery" : "Alert") :
         state.sent ? "Backend checks activated" : "Monitor test";
-      await notify(env, title, [...changes, pending, ...Object.entries(values).map(([k,v])=> labels[k] + (v ? " OK" : " FAILED"))], now);
+      await notify(env, wedding && title === "Alert" ? "Wedding day incident" : title, [...changes, pending, ...Object.entries(values).map(([k,v])=> labels[k] + (v ? " OK" : " FAILED"))], now);
       state.sent = true;
     }
     console.log(JSON.stringify({now, pending, values, changes}));
