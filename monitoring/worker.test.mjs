@@ -37,7 +37,7 @@ test("checks, incident deduplication, recovery, and wedding-day scheduling", asy
       },
     }
   );
-  const regular = "*/5 * * * *";
+  const regular = "*/30 * * * *";
   async function tick(expected) {
     time += 300000;
     await monitor.scheduled({ scheduledTime: time, cron: regular }, env);
@@ -71,9 +71,15 @@ test("checks, incident deduplication, recovery, and wedding-day scheduling", asy
   await tick(7);
   await tick(8);
   assert.match(messages[7], /DOWN - Health endpoint/);
+  await monitor.scheduled({scheduledTime: Date.parse("2027-04-16T04:00Z"), cron:"*/10 * 16,17 4 *"},env);
+  time=Date.parse("2027-04-16T04:00Z");
+  assert.equal(JSON.parse(saved).time,time);
+  frontend=false;
   const wedding = Date.parse("2027-04-17T04:00Z");
   await monitor.scheduled({ scheduledTime: wedding, cron: regular }, env);
   assert.equal(JSON.parse(saved).time, time);
-  await monitor.scheduled({ scheduledTime: wedding, cron: "* 4-23 17 4 *" }, env);
+  await monitor.scheduled({ scheduledTime: wedding, cron: "* * 17,18 4 *" }, env);
   assert.equal(JSON.parse(saved).time, wedding);
+  assert.match(messages.at(-1),/Wedding day incident/);
+  assert.match(messages.at(-1),/DOWN - Public/);
 });
