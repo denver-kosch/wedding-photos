@@ -33,17 +33,84 @@
 }
 
 body {
-  /* background: var(--background); */
-  background-image: url('../public/landolls_desktop.jpg');
+  min-height: 100dvh;
+  background-color: #314e47;
+  background-image: linear-gradient(rgba(23, 43, 37, .33), rgba(23, 43, 37, .58)), url('../public/landolls_desktop.jpg');
   background-position: center;
   background-size: cover;
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
 
-@media (max-width: 768px) {
+.wedding-heading {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.08;
+}
+
+.wedding-page {
+  width: 100%;
+  max-width: 1024px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 64px) clamp(16px, 4vw, 40px);
+}
+
+.wedding-home {
+  padding-block: clamp(20px, 3vw, 38px);
+}
+
+.wedding-home header, .wedding-home footer {
+  text-shadow: 0 1px 5px rgba(12, 24, 20, .65);
+}
+
+.wedding-panel {
+  background: #fffdf8;
+  border: 1px solid #e5ded2;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(19, 34, 28, .17);
+}
+
+.wedding-field {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #b8c4bc;
+  border-radius: 6px;
+  background: #fff;
+  padding: 11px 12px;
+  font-size: 16px;
+  color: var(--foreground);
+}
+
+.wedding-field::placeholder { color: #68736e; }
+
+.wedding-button, .photo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wedding-button { background: #36594e; color: white; }
+.wedding-button:hover:not(:disabled) { background: #29463d; }
+.wedding-button:disabled { opacity: .65; cursor: wait; }
+.photo-button { background: #e8efea; color: #27463e; border: 1px solid #aabbb1; }
+.photo-button:hover { background: #dce7df; }
+
+:where(button, a, input, textarea):focus-visible {
+  outline: 3px solid #b87579;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
   body {
-    background-image: url(../public/landolls_desktop.jpg);
-    background-position: center;
+    background-attachment: scroll;
+    background-position: center top;
   }
 }
